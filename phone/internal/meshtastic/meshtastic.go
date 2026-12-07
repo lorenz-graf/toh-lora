@@ -263,7 +263,7 @@ func PortName(p int) string {
 // Ping builds the "who's there" packet: our node info, broadcast on the default channel, asking for the nodes'
 // info back (want_response), hop limit 1 so only nodes that hear us directly pass it on (once).
 // Data.bitfield (mesh.proto field 9): bit 1 mirrors want_response, bit 2 is_automation (the every-minute ping).
-// Bit 0 (ok_to_mqtt) stays 0 on purpose (user, 2026-12-06: nothing may leak to the internet): gateways on public
+// Bit 0 (ok_to_mqtt) stays 0 on purpose (privacy: nothing may leak to the internet): gateways on public
 // MQTT servers then drop the packet (firmware src/mqtt/MQTT.cpp, "DontMqttMeBro").
 func Ping(from, id uint32, longName, shortName string, automation bool) []byte {
 	var user []byte

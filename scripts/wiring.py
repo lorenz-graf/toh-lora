@@ -1,6 +1,6 @@
 # Breadboard wiring of the LoRa prototype on the TOH DevKit: Waveshare Core1262-868M ("SX1262 LoRa Node (HF)")
 # on the DevKit's RP2040-Zero, powered from the Zero's own 3V3 pin (ME6217 regulator, 800 mA; module <= ~120 mA).
-# Zero: SPI0 on GP2 (SCK), GP3 (MOSI), GP4 (MISO), CS on GP1; RESET 5, BUSY 6, RXEN 27, DIO1 14 (listen firmware 0.3);
+# Zero: SPI0 on GP2 (SCK), GP3 (MOSI), GP4 (MISO), CS on GP1; RESET 5, BUSY 6, RXEN 27, DIO1 14 (firmware/listen-fw);
 # TXEN jumpered to the module's DIO2. Physical layout: scripts/breadboard.py.
 # Usage (repo root): python3 scripts/wiring.py renders/wiring.png
 import sys
@@ -23,8 +23,7 @@ def pin(x, y, name, side, col=BLUE, font=b30):
     d.text((x + (16 if side == "l" else -16), y), name, fill=col, font=font, anchor="lm" if side == "l" else "rm")
 
 d.text((40, 20), "LoRa prototype on the TOH DevKit: wiring", fill=INK, font=b44)
-d.text((40, 82), "Zero pin numbers = the labels printed on the Zero. Module pin names = the labels on the module's back. "
-                 "Not built yet.", fill=GREY, font=f26)
+d.text((40, 82), "Zero pin numbers = the labels printed on the Zero. Module pin names = the labels on the module's back.", fill=GREY, font=f26)
 
 # --- DevKit breakout header ---
 HB = (60, 260, 330, 700)
@@ -93,7 +92,8 @@ d.text((40, NY), "Notes", fill=INK, font=b30)
 notes = ["1. Antenna on before power. Sending without one can damage the SX1262.",
          "2. Module 3V3 from the Zero's 3V3 pin, never from 5V (the SX1262 runs on 1.8–3.7 V).",
          "3. Connect all four GND pads of the module to GND.",
-         "4. RXEN / TXEN switch the antenna path: RXEN from GP27 (high while listening), TXEN from the module's own DIO2."]
+         "4. RXEN / TXEN switch the antenna path: RXEN from GP27 (high while listening), TXEN from the module's own DIO2.",
+         "5. CHIP mode (the phone recognises the cover): also wire Zero 28 → 26 and 29 → 15, DevKit ID jumper on CHIP."]
 for i, t in enumerate(notes):
     d.text((40, NY + 46 + i * 36), t, fill=INK, font=f26)
 cv.save(out)

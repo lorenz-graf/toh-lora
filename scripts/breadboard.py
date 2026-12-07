@@ -1,7 +1,7 @@
-# Breadboard layout of the LoRa prototype on the TOH DevKit, as placed on the user's board (photo 2026-12-06 19:32):
+# Breadboard layout of the LoRa prototype on the TOH DevKit, as built for the prototype:
 # RP2040-Zero in rows 1-9 (USB up, pins in columns c and h), Core1262 module in rows 11-18, labels up but turned
-# 180 degrees (user, 2026-12-06: top left = 3V3, top right = BUSY, u.FL at the bottom right), so CS..BUSY face the
-# Zero's GP pins. Hole-to-hole wires for listen firmware 0.3. Rows checked against photos 2026-12-06 20:06.
+# 180 degrees (top left = 3V3, top right = BUSY, u.FL at the bottom right), so CS..BUSY face the
+# Zero's GP pins. Hole-to-hole wires for firmware/listen-fw.
 # Usage (repo root): python3 scripts/breadboard.py renders/breadboard.png
 import sys
 from PIL import Image, ImageDraw, ImageFont
@@ -29,9 +29,9 @@ def cx(c):                # x of a column letter or rail ("L+", "L-", "R+", "R-"
 def ry(r): return Y0 + (r - 1) * S
 def hole(c, r): return (cx(c), ry(r))
 
-d.text((40, 20), "LoRa prototype: breadboard layout (as on your board)", fill=INK, font=b44)
-d.text((40, 80), "Zero in rows 1–9, module in rows 11–18 (checked on your photos). "
-                 "Listen firmware 0.3. Existing DevKit wires not shown.", fill=GREY, font=f24)
+d.text((40, 20), "LoRa prototype: breadboard layout", fill=INK, font=b44)
+d.text((40, 80), "Zero in rows 1–9, module in rows 11–18. "
+                 "Firmware listen-fw. Existing DevKit wires (TOH bus, CHIP mode) not shown.", fill=GREY, font=f24)
 
 # board
 d.rounded_rectangle([cx("L+") - 45, Y0 - 70, cx("R-") + 85, ry(ROWS) + 40], radius=16, fill=(247, 247, 244), outline=LGREY, width=3)

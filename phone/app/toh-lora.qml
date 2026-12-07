@@ -135,7 +135,7 @@ ApplicationWindow {
         ["k", "\"radio failed to start\"", "red LED. Wiring between board and radio module: fix at home"],
         ["k", "\"Ping failed\"", "radio refused to send. Listening still works; check at home"],
         ["k", "\"up 0 min\" after a ping", "the board restarted: power dip when sending. Use low power"],
-        ["k", "nothing at all near an active node", "first suspect: the ANT leg repair. Second: you're on the wrong network (Listen to)"],
+        ["k", "nothing at all near an active node", "first suspect: the antenna connection. Second: you're on the wrong network (Listen to)"],
         ["k", "LED flashes, app shows nothing new", "close the app completely and open it again (starts the recording service again if it stopped)"],
 
         ["h", "Your data"],
