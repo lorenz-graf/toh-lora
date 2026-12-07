@@ -1,0 +1,11 @@
+# TOH LoRa cover, CHIP mode (10 kOhm ID + memory-chip image at 0x50 -> vendor/product 0002/0003).
+# Installed by the toh-lora RPM to /usr/share/tohd-1/tohs/0002/0003/toh-lora.yaml (symbiosis reads it when the cover
+# is attached). Format: github.com/sailfishos/symbiosis doc/configuration.md
+access:
+  i2c-dev:
+    - /usr/libexec/toh-lora/toh-lorad
+    - /usr/bin/toh-i2c   # the DevKit's debug tool, if installed
+devices:
+  # every address used on the bus must be listed (I3C wrapper driver); no name:, so no kernel driver binds
+  - address: 0x42   # LoRa firmware (firmware/listen-fw)
+  - address: 0x50   # memory-chip image (symbiosis reads it itself; listed so toh-i2c can read it too)

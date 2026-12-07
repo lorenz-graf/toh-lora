@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=toh-lora
+Exec=sailfish-qml toh-lora
+Name=LoRa
+
+[X-Sailjail]
+# talks to its own helper service on the session bus; no sandbox profile for that yet
+Sandboxing=Disabled
