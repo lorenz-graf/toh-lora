@@ -32,7 +32,8 @@
 //   0x12-0x13  R   records written since start (uint16 LE, wraps); record n = packet n (0-based)
 //   0x14       R   radio: 1 OK (TCXO 1.8 V), 2 OK (crystal), 0x80 init failed, 0 starting
 //   0x18       W   command: 1 Meshtastic only, 2 MeshCore only, 3 alternate, 4 reset TX buffer,
-//                   5 send the TX buffer (switches to the Meshtastic setting first, listens again afterwards)
+//                   5 send the TX buffer (switches to the Meshtastic setting first and listens there for echoes;
+//                     in "MeshCore only" mode it goes back to MeshCore ECHO_MS after sending)
 //   0x19       RW  transmit power, dBm (int8, -9..22, default 10)
 //   0x1A       R   transmit state: 0 never sent, 1 sending, 2 sent, 0x80 failed
 //   0x1B-0x1C  R   bytes in the TX buffer (uint16 LE);  0x1D-0x1E  R  their sum (uint16 LE)
@@ -74,7 +75,7 @@ volatile uint8_t regs[256];
 volatile uint8_t recs[RING][REC_MAX];
 volatile uint16_t recLen[RING];
 volatile uint16_t selRec = 0, recPos = 0;
-volatile uint8_t pendingCmd = 0;
+volatile uint8_t pendingMode = 0, pendingSend = 0;   // separate, so a mode change and a ping can't overwrite each other
 volatile uint8_t txBuf[255];
 volatile uint16_t txLen = 0, txSum = 0;
 
@@ -120,7 +121,8 @@ static void __not_in_flash_func(i2cTargetLoop)() {
         else if (ptr == REG_SEL + 1) { selRec = (selRec & 0x00FF) | (uint16_t)v << 8; recPos = 0; }
         else if (ptr == REG_CMD) {
           if (v == CMD_TXRESET) { txLen = 0; txSum = 0; regs[REG_TXLEN] = regs[REG_TXLEN + 1] = regs[REG_TXSUM] = regs[REG_TXSUM + 1] = 0; }
-          else pendingCmd = v;
+          else if (v == CMD_SEND) pendingSend = 1;
+          else pendingMode = v;
         }
         else if (ptr == REG_TXPOWER) regs[REG_TXPOWER] = v;
         else if (ptr == REG_TXPORT) {
@@ -190,6 +192,8 @@ const Profile PROFILES[2] = {
   {"Meshtastic LongFast", 869525000, 250000, 11, 5, 0x2B, 16, 0, 255, 0},
   {"MeshCore EU Narrow",  869618000,  62500,  8, 8, 0x12, 16, 0, 60, 255},
 };
+const uint32_t ECHO_MS = 15000;   // after a ping: stay on Meshtastic this long to hear echoes
+uint32_t echoUntil = 0;
 enum Mode { ALTERNATE, ONLY_MESHTASTIC, ONLY_MESHCORE };
 Mode mode = ONLY_MESHTASTIC;   // default: Meshtastic, the more common mesh in the EU
 int cur = 0;
@@ -346,6 +350,7 @@ void sendTx() {
   }
   rxFlag = false;                                  // the TX-done interrupt is not a received packet
   radio.startReceive();
+  echoUntil = millis() + ECHO_MS;                  // listen for echoes on Meshtastic, then back (MeshCore only mode)
   regs[REG_TXSTATE] = st == RADIOLIB_ERR_NONE ? 2 : 0x80;
   stamp(); Serial.printf("SENT %u bytes at %d dBm: %s\n", n, p, st == RADIOLIB_ERR_NONE ? "ok" : "FAILED");
   if (st != RADIOLIB_ERR_NONE) Serial.printf("  code %d\n", st);
@@ -447,13 +452,18 @@ void loop() {
   if (mode == ALTERNATE && millis() - profileSince >= DWELL_MS) applyProfile(cur ^ 1);
   if (millis() - lastSummary >= SUMMARY_MS) { lastSummary = millis(); summary(); }
 
-  uint8_t pc = pendingCmd;
+  uint8_t pc = pendingMode;
   if (pc) {
-    pendingCmd = 0;
+    pendingMode = 0;
+    echoUntil = 0;
     if (pc == 1) { mode = ONLY_MESHTASTIC; applyProfile(0); }
     else if (pc == 2) { mode = ONLY_MESHCORE; applyProfile(1); }
     else if (pc == 3) { mode = ALTERNATE; stamp(); Serial.println("alternating every 5 min"); }
-    else if (pc == CMD_SEND) sendTx();
+  }
+  if (pendingSend) { pendingSend = 0; sendTx(); }
+  if (echoUntil && (int32_t)(millis() - echoUntil) >= 0) {
+    echoUntil = 0;
+    if (mode == ONLY_MESHCORE && cur != 1) applyProfile(1);
   }
   regs[REG_MODE] = mode == ALTERNATE ? 0 : mode == ONLY_MESHTASTIC ? 1 : 2;
 

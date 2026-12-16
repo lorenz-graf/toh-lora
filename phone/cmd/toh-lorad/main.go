@@ -10,7 +10,7 @@
 //	                    cover: "" if the cover answers, else the error
 //	SetMode(s mode)     "alternate", "meshtastic" or "meshcore"
 //	Ping()              sends one Meshtastic "who's there" (our node info, want_response, hop limit 1)
-//	SetAutoPing(b on)   ping every minute while on (off after a restart of the service)
+//	SetAutoPing(b on)   ping every minute while on (off after a restart of the service; paused in MeshCore-only mode)
 //	SetPower(s power)   "low" (10 dBm) or "high" (20 dBm) for pings
 //	Clear()             forgets all nodes and packets (deletes packets.jsonl)
 //
@@ -738,7 +738,8 @@ func main() {
 	for {
 		s.poll()
 		s.mu.Lock()
-		due := s.auto && time.Since(s.lastPing) >= autoEvery
+		// no auto pings while listening to MeshCore only: each ping takes the radio to Meshtastic for a while
+		due := s.auto && s.mode != 2 && time.Since(s.lastPing) >= autoEvery
 		s.mu.Unlock()
 		if due {
 			s.sendPing(true)

@@ -6,7 +6,7 @@
 
 Name:       toh-lora
 Version:    %{tl_version}
-Release:    4
+Release:    5
 Summary:    LoRa: shows what the TOH LoRa cover hears
 License:    BSD-3-Clause
 Requires:   symbiosis

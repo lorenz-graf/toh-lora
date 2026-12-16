@@ -278,7 +278,7 @@ ApplicationWindow {
                     }
                     TextSwitch {
                         text: "Ping every minute"
-                        description: "While the cover is on the phone, even with the app closed"
+                        description: app.st.mode === "meshcore" ? "Paused while listening to MeshCore only" : "While the cover is on the phone, even with the app closed"
                         checked: app.st.auto === true
                         automaticCheck: false
                         enabled: app.st.cover === ""
